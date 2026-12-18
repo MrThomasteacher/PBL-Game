@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Night-Night, Forest Friends! - Toddler ESL Hibernation Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #9be7ff 0%, #d8f8b7 65%, #8fd16b 100%);
+      transition: background 1.2s ease;
+    }
+
+    body.winter-theme {
+      background: linear-gradient(180deg, #2b4c7e 0%, #5c85b8 55%, #e8f5ff 100%);
+    }
+
+    body.spring-theme {
+      background: linear-gradient(180deg, #74e3ff 0%, #fff4b8 50%, #98e675 100%);
+    }
+
+    /* Chunky Toy-Like 3D Buttons for Toddlers */
+    .btn-toy {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.22), 0 10px 20px rgba(0, 0, 0, 0.15);
+    }
+    .btn-toy:active {
+      transform: translateY(5px) scale(0.97);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22), 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.03); }
+    }
+    .animate-toy-bounce {
+      animation: gentleBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-6deg) scale(1.06); }
+      75% { transform: rotate(6deg) scale(1.06); }
+    }
+    .animate-wiggle {
+      animation: wiggle 0.6s ease-in-out;
+    }
+
+    @keyframes floatZzz {
+      0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translate(18px, -42px) scale(1.25); opacity: 0; }
+    }
+    .zzz-particle {
+      animation: floatZzz 2.6s ease-out infinite;
+    }
+
+    @keyframes snowFall {
+      0% { transform: translateY(-20px) translateX(0); opacity: 0.9; }
+      100% { transform: translateY(105vh) translateX(25px); opacity: 0.3; }
+    }
+    .snowflake {
+      position: fixed;
+      top: -20px;
+      pointer-events: none;
+      z-index: 5;
+      animation: snowFall linear infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255, 214, 10, 0.75); }
+      70% { box-shadow: 0 0 0 18px rgba(255, 214, 10, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 214, 10, 0); }
+    }
+    .pulse-hint {
+      animation: pulseRing 1.8s infinite;
+    }
+
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      35% { opacity: 0.9; }
+      100% { transform: translateY(-48px) scale(1.2); opacity: 0; }
+    }
+    .bubble-particle {
+      animation: bubbleRise 2.4s ease-out infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen relative">
+
+  <!-- Snowflakes Layer (Hidden until Winter) -->
+  <div id="snow-layer" class="hidden pointer-events-none fixed inset-0 overflow-hidden z-10"></div>
+
+  <!-- Confetti Layer (Shown in Spring Celebration) -->
+  <div id="confetti-layer" class="hidden pointer-events-none fixed inset-0 overflow-hidden z-40"></div>
+
+  <!-- TOP BAR: Simple Controls for Teacher / Toddler -->
+  <header class="w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2 z-30">
+    <!-- Home / Restart Button -->
+    <button id="btn-restart" aria-label="Start Over" class="btn-toy min-w-[64px] h-14 px-3 rounded-3xl bg-white border-4 border-amber-400 flex items-center justify-center gap-1.5 text-2xl font-bold text-amber-800">
+      <span>🏠</span>
+    <!-- Teacher Helper Toggle (CN Subtitles) + Share Link + Sound Toggle -->
+    <div class="flex items-center gap-2">
+      <button id="btn-share-parents" aria-label="Share with Parents" class="btn-toy h-14 px-3.5 rounded-3xl bg-sky-500 border-4 border-white flex items-center justify-center gap-1.5 text-sm sm:text-base font-bold text-white">
+        <span class="text-xl">🔗</span>
+        <span class="hidden md:inline">Share with Parents</span>
+        <span class="md:hidden">Share</span>
+      </button>
+      <button id="btn-bilingual" aria-label="Toggle Chinese Helper" class="btn-toy h-14 px-3.5 rounded-3xl bg-amber-100 border-4 border-amber-400 flex items-center justify-center gap-1 text-base font-bold text-amber-900">
+        <span>中/EN</span>
+      </button>
+      <button id="btn-sound" aria-label="Toggle Sound" class="btn-toy min-w-[64px] h-14 rounded-3xl bg-emerald-400 border-4 border-white flex items-center justify-center text-3xl text-white">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- Friendly Copy-Link Confirmation Toast -->
+  <div id="share-toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white border-4 border-white px-6 py-3 rounded-3xl shadow-2xl text-center">
+    <div class="text-lg sm:text-xl font-bold">✅ Link Copied for Parents!</div>
+    <div data-cn class="hidden text-xs sm:text-sm text-emerald-100 font-semibold mt-0.5">链接已复制！可以发送给家长啦！</div>
+  </div>
+
+  <!-- MAIN INTERACTIVE STAGE -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-2 flex flex-col items-center justify-center z-20">
+
+    <!-- =================================================================== -->
+    <!-- STAGE 1: INTERACTIVE STORY INTRO ("WHY DO ANIMALS SLEEP?")          -->
+    <!-- =================================================================== -->
+    <section id="stage-intro" class="w-full flex flex-col items-center text-center gap-4">
+      <!-- Big Spoken Prompt Banner (Tap to hear again!) -->
+      <button id="intro-speech-banner" class="btn-toy bg-white/95 border-4 border-sky-400 rounded-3xl px-6 py-3.5 max-w-2xl w-full flex items-center justify-center gap-3">
+        <span class="text-3xl sm:text-4xl">🗣️</span>
+        <div>
+          <div id="intro-en-text" class="text-2xl sm:text-4xl font-bold text-slate-800 tracking-wide">
+            Autumn Forest! Yummy Food!
+          </div>
+          <div id="intro-cn-text" class="hidden text-base sm:text-lg font-bold text-sky-700 mt-0.5">
+            秋天的森林！好多好吃的食物！
+          </div>
+        </div>
+      </button>
+
+      <!-- Illustrated Interactive Forest Scene Card -->
+      <div id="intro-scene-box" class="relative w-full max-w-3xl h-64 sm:h-80 rounded-[2.2rem] bg-gradient-to-b from-amber-200 via-lime-200 to-emerald-400 border-8 border-white shadow-2xl overflow-hidden flex flex-col justify-between p-5 transition-all duration-1000">
+        <!-- Sky Elements (Sun -> Moon) -->
+        <div class="flex justify-between items-start">
+          <div id="intro-sky-icon" class="text-6xl sm:text-7xl animate-toy-bounce transition-all duration-700">☀️</div>
+          <div id="intro-weather-tag" class="bg-white/90 px-4 py-1.5 rounded-full text-lg sm:text-xl font-bold text-amber-800 shadow">
+            🍂 Warm Autumn
+          </div>
+        </div>
+
+        <!-- Forest Ground & Food Elements -->
+        <div id="intro-forest-items" class="flex items-end justify-around text-5xl sm:text-6xl pb-2 transition-all duration-700">
+          <span class="animate-toy-bounce" style="animation-delay: 0.1s">🌲</span>
+          <span id="intro-food-1" class="transition-all duration-500">🍓</span>
+          <span id="intro-food-2" class="transition-all duration-500">🌰</span>
+          <span id="intro-food-3" class="transition-all duration-500">🐛</span>
+          <span class="animate-toy-bounce" style="animation-delay: 0.3s">🌳</span>
+        </div>
+      </div>
+
+      <!-- Huge Toddler Action Button -->
+      <div class="mt-1">
+        <button id="btn-make-winter" class="btn-toy pulse-hint min-h-[84px] px-8 py-4 rounded-[2rem] bg-gradient-to-b from-sky-400 to-blue-600 border-4 border-white text-white flex items-center gap-3 text-2xl sm:text-3xl font-bold">
+          <span class="text-4xl">❄️</span>
+          <div class="text-left">
+            <div>Cold Winter!</div>
+            <div data-cn class="hidden text-sm font-semibold text-sky-100">冬天来了，好冷呀！</div>
+          </div>
+        </button>
+
+        <button id="btn-start-helping" class="hidden btn-toy pulse-hint min-h-[88px] px-9 py-4 rounded-[2rem] bg-gradient-to-b from-amber-400 to-orange-500 border-4 border-white text-white flex items-center gap-3 text-2xl sm:text-3xl font-bold">
+          <span class="text-4xl">🐾</span>
+          <div class="text-left">
+            <div>Help the Animals!</div>
+            <div data-cn class="hidden text-sm font-semibold text-amber-100">帮帮小动物准备过冬！</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 2: FEED & TUCK IN THE 4 ANIMALS (BEAR, BAT, TURTLE, SQUIRREL) -->
+    <!-- =================================================================== -->
+    <section id="stage-care" class="hidden w-full flex-col items-center gap-3 sm:gap-4">
+
+      <!-- 4 Animal Selector Pills (Huge Tap Targets) -->
+      <div id="animal-tabs" class="grid grid-cols-4 gap-2 sm:gap-4 w-full max-w-3xl">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Spoken Instruction Banner (Tap to repeat English) -->
+      <button id="care-speech-banner" class="btn-toy bg-white/95 border-4 border-amber-400 rounded-3xl px-5 py-3 w-full max-w-3xl flex items-center justify-center gap-3">
+        <span class="text-3xl">🔊</span>
+        <div class="text-center">
+          <div id="care-en-text" class="text-2xl sm:text-3xl font-bold text-slate-800">
+            Feed Bear! Tap the yummy food!
+          </div>
+          <div id="care-cn-text" class="hidden text-sm sm:text-base font-bold text-amber-700">
+            喂小熊吃东西！点一点好吃的食物！
+          </div>
+        </div>
+      </button>
+
+      <!-- Interactive Play Area: Character + Food / Cozy Home -->
+      <div class="w-full max-w-3xl bg-white/90 backdrop-blur-md rounded-[2.2rem] border-8 border-white shadow-2xl p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-around gap-5 min-h-[310px]">
+
+        <!-- Left Side: Big Chunky Illustrated SVG Animal -->
+        <div class="flex flex-col items-center justify-center relative">
+          <button id="animal-character-btn" class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center rounded-full bg-amber-100/80 border-4 border-amber-300 shadow-inner transition-transform active:scale-95">
+            <div id="animal-svg-container" class="w-40 h-40 sm:w-48 sm:h-48"></div>
+            <!-- Cozy Underwater Pond Overlay (Shown when Turtle sleeps underwater) -->
+            <div id="underwater-overlay" class="hidden absolute inset-0 rounded-full bg-gradient-to-b from-sky-300/45 via-cyan-500/55 to-blue-700/75 border-4 border-cyan-200 overflow-hidden pointer-events-none flex flex-col justify-between p-2">
+              <div class="text-center text-cyan-100 text-sm font-bold tracking-widest opacity-90">〰️ 〰️ 〰️</div>
+              <div class="flex justify-between items-end px-3 pb-1 text-2xl">
+                <span>🌿</span>
+                <span class="bg-blue-900/75 text-white text-sm px-3 py-0.5 rounded-full border border-cyan-300">🫧 Underwater</span>
+                <span>🌱</span>
+              </div>
+              <!-- Floating Water Bubbles -->
+              <span class="bubble-particle absolute bottom-6 left-8 text-xl" style="animation-delay: 0s">🫧</span>
+              <span class="bubble-particle absolute bottom-4 right-10 text-lg" style="animation-delay: 0.9s">🫧</span>
+              <span class="bubble-particle absolute bottom-8 left-1/2 text-base" style="animation-delay: 1.6s">🫧</span>
+            </div>
+            <!-- Sleeping Blanket Overlay when tucked in -->
+            <div id="cozy-blanket" class="hidden absolute inset-x-3 bottom-2 h-20 rounded-b-full rounded-t-2xl bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 border-4 border-white shadow-lg flex items-center justify-center text-white font-bold text-lg">
+              💤 Zzz...
+            </div>
+            <!-- Floating Zzz Particles -->
+            <div id="zzz-container" class="hidden absolute -top-3 right-2 pointer-events-none">
+              <span class="zzz-particle inline-block text-3xl font-bold text-indigo-600" style="animation-delay: 0s">Z</span>
+              <span class="zzz-particle inline-block text-2xl font-bold text-sky-600" style="animation-delay: 0.8s">z</span>
+              <span class="zzz-particle inline-block text-xl font-bold text-purple-600" style="animation-delay: 1.6s">z</span>
+            </div>
+          </button>
+
+          <!-- Animal Name Label -->
+          <div class="mt-2 px-5 py-1 rounded-full bg-amber-500 text-white text-xl sm:text-2xl font-bold shadow">
+            <span id="active-animal-name">Bear</span>
+            <span id="active-animal-cn" class="hidden ml-1.5 text-base font-semibold text-amber-100">熊</span>
+          </div>
+
+          <!-- Tummy Hearts Meter (3 Yummy Foods) -->
+          <div class="flex items-center gap-2 mt-2 bg-rose-50 px-4 py-1.5 rounded-full border-2 border-rose-200">
+            <span id="tummy-0" class="text-2xl opacity-30 transition-all">🍎</span>
+            <span id="tummy-1" class="text-2xl opacity-30 transition-all">🍎</span>
+            <span id="tummy-2" class="text-2xl opacity-30 transition-all">🍎</span>
+          </div>
+        </div>
+
+        <!-- Right Side: Step A (3 Big Yummy Foods) OR Step B (Cozy Home Button) -->
+        <div class="flex-1 flex flex-col items-center justify-center w-full">
+
+          <!-- Step A: Tap 3 Yummy Foods -->
+          <div id="step-feed-box" class="flex flex-col items-center gap-3 w-full">
+            <div class="text-lg sm:text-xl font-bold text-emerald-800 bg-emerald-100 px-4 py-1 rounded-full">
+              Tap 3 Yummy Foods! 🍽️
+            </div>
+            <div id="food-buttons-row" class="flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
+              <!-- 3 Huge Food Buttons inserted here -->
+            </div>
+          </div>
+
+          <!-- Step B: Tap Cozy Winter Home to Sleep! -->
+          <div id="step-sleep-box" class="hidden flex-col items-center gap-3 w-full">
+            <div class="text-lg sm:text-xl font-bold text-indigo-800 bg-indigo-100 px-4 py-1 rounded-full">
+              Full Tummy! Tap Home to Sleep! 🌙
+            </div>
+            <button id="btn-tuck-in" class="btn-toy pulse-hint min-w-[200px] min-h-[130px] px-6 py-4 rounded-[2rem] bg-gradient-to-b from-indigo-500 to-purple-700 border-4 border-white text-white flex flex-col items-center justify-center gap-1 shadow-xl">
+              <span id="home-emoji" class="text-5xl sm:text-6xl">🏔️</span>
+              <span id="home-label" class="text-2xl font-bold">Cozy Cave</span>
+              <span id="home-cn" class="hidden text-sm text-indigo-200 font-semibold">温暖的山洞</span>
+            </button>
+          </div>
+
+          <!-- Step C: Already Sleeping Message -->
+          <div id="step-sleeping-done" class="hidden flex-col items-center gap-3 text-center">
+            <div class="text-5xl">😴💤</div>
+            <div id="sleeping-status-text" class="text-2xl font-bold text-indigo-900">
+              Shhh! Bear is sleeping!
+            </div>
+            <button id="btn-next-animal" class="btn-toy min-h-[76px] px-7 py-3 rounded-3xl bg-gradient-to-b from-emerald-400 to-green-600 border-4 border-white text-white text-xl sm:text-2xl font-bold">
+              Next Friend! ➡️
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 3: SPRING CELEBRATION ("WAKE UP! SPRING IS HERE!")            -->
+    <!-- =================================================================== -->
+    <section id="stage-spring" class="hidden w-full flex-col items-center text-center gap-4">
+
+      <!-- Spoken Spring Banner -->
+      <button id="spring-speech-banner" class="btn-toy bg-white/95 border-4 border-amber-400 rounded-3xl px-6 py-3.5 max-w-2xl w-full flex items-center justify-center gap-3">
+        <span class="text-3xl sm:text-4xl">🌞</span>
+        <div>
+          <div id="spring-en-text" class="text-2xl sm:text-4xl font-bold text-amber-800">
+            Tap the Sun for Spring!
+          </div>
+          <div id="spring-cn-text" class="hidden text-base font-bold text-emerald-700">
+            点一点太阳，春天来啦！
+          </div>
+        </div>
+      </button>
+
+      <!-- Giant Sun Button (Before Spring melts snow) -->
+      <div id="sun-wakeup-wrapper" class="my-2">
+        <button id="btn-tap-sun" class="btn-toy pulse-hint w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-b from-yellow-300 via-amber-400 to-orange-500 border-8 border-white flex flex-col items-center justify-center shadow-2xl">
+      <!-- Play Again & Share Buttons (Shown after all 4 wake up) -->
+      <div id="spring-end-actions" class="hidden flex-wrap items-center justify-center gap-3 mt-2">
+        <button id="btn-play-again" class="btn-toy pulse-hint min-h-[84px] px-8 py-4 rounded-[2rem] bg-gradient-to-b from-pink-400 to-rose-600 border-4 border-white text-white text-2xl sm:text-3xl font-bold flex items-center gap-3">
+          <span class="text-4xl">🌟</span>
+          <div>
+            <div>Play Again!</div>
+            <div data-cn class="hidden text-sm text-pink-100">再玩一次！</div>
+          </div>
+        </button>
+
+        <button id="btn-share-spring" class="btn-toy min-h-[84px] px-7 py-4 rounded-[2rem] bg-gradient-to-b from-sky-400 to-blue-600 border-4 border-white text-white text-xl sm:text-2xl font-bold flex items-center gap-3">
+          <span class="text-3xl">🔗</span>
+          <div>
+            <div>Share with Parents</div>
+            <div data-cn class="hidden text-sm text-sky-100">分享链接给家长</div>
+          </div>
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Bottom Friendly Hint Footer -->
+  <footer class="w-full text-center py-2 text-xs sm:text-sm font-bold text-slate-800/75 z-20">
+    Tap any picture or button to hear English! 🎵
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. SOUND & VOICE ENGINE (Web Audio API + Web Speech API)
+     * =========================================================================
+     */
+    class ToddlerAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        return this.muted;
+      }
+
+      // Speak slow, clear, cheerful English for 3-4 year old ESL learners
+      speak(text) {
+        if (this.muted || !('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.82;  // Slower pace for toddlers learning English
+        utter.pitch = 1.18; // Warm, friendly storybook tone
+        window.speechSynthesis.speak(utter);
+      }
+
+      playTone(freq, type = 'sine', duration = 0.18, vol = 0.18, slide = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        if (slide) {
+          osc.frequency.exponentialRampToValueAtTime(slide, this.ctx.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      }
+
+      playCrunch() {
+        this.playTone(340, 'triangle', 0.12, 0.22, 560);
+        setTimeout(() => this.playTone(580, 'sine', 0.15, 0.2, 780), 90);
+      }
+
+      playLullaby() {
+        const notes = [523.25, 440, 392, 329.63];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'sine', 0.35, 0.16), idx * 200);
+        });
+      }
+
+      playWinterWind() {
+        this.playTone(420, 'sine', 0.5, 0.15, 190);
+      }
+
+      playSpringFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'triangle', 0.26, 0.2), idx * 120);
+        });
+      }
+    }
+
+    const audio = new ToddlerAudio();
+
+    /**
+     * =========================================================================
+     * 2. CHUNKY STORYBOOK SVG ILLUSTRATIONS (AWAKE & SLEEPING EXPRESSIONS)
+     * =========================================================================
+     */
+    function getAnimalSVG(id, isSleeping = false) {
+      // Shared expressive eyes: big shiny eyes when awake, cute curved closed lashes when sleeping
+      const eyes = isSleeping
+        ? `
+          <path d="M 68 88 Q 78 96 88 88" stroke="#3b2314" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M 112 88 Q 122 96 132 88" stroke="#3b2314" stroke-width="5" fill="none" stroke-linecap="round"/>
+        `
+        : `
+          <circle cx="78" cy="86" r="9" fill="#2b180c"/>
+          <circle cx="81" cy="83" r="3.5" fill="#ffffff"/>
+          <circle cx="122" cy="86" r="9" fill="#2b180c"/>
+          <circle cx="125" cy="83" r="3.5" fill="#ffffff"/>
+        `;
+
+      const cheeks = `
+        <ellipse cx="64" cy="102" rx="10" ry="6" fill="#ff8fa3" opacity="0.75"/>
+        <ellipse cx="136" cy="102" rx="10" ry="6" fill="#ff8fa3" opacity="0.75"/>
+      `;
+
+      if (id === 'bear') {
+        return `
+          <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+            <!-- Ears -->
+            <circle cx="52" cy="52" r="24" fill="#8d5524"/>
+            <circle cx="52" cy="52" r="13" fill="#d49a6a"/>
+            <circle cx="148" cy="52" r="24" fill="#8d5524"/>
+            <circle cx="148" cy="52" r="13" fill="#d49a6a"/>
+            <!-- Head -->
+            <circle cx="100" cy="102" r="64" fill="#a4642c"/>
+            <!-- Snout -->
+            <ellipse cx="100" cy="116" rx="28" ry="22" fill="#f3d2b3"/>
+            <ellipse cx="100" cy="106" rx="11" ry="8" fill="#3b2314"/>
+            <path d="M 90 122 Q 100 130 110 122" stroke="#3b2314" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            ${cheeks}
+            ${eyes}
+          </svg>
+        `;
+      }
+
+      if (id === 'bat') {
+        return `
+          <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+            <!-- Cute Bat Wings -->
+            <path d="M 42 105 Q 8 72 16 122 Q 28 116 36 128 Q 44 118 52 126 Z" fill="#6b4c9a"/>
+            <path d="M 158 105 Q 192 72 184 122 Q 172 116 164 128 Q 156 118 148 126 Z" fill="#6b4c9a"/>
+            <!-- Pointy Ears -->
+            <polygon points="56,66 64,24 90,54" fill="#7c5bad"/>
+            <polygon points="144,66 136,24 110,54" fill="#7c5bad"/>
+            <!-- Fluffy Purple Body/Head -->
+            <circle cx="100" cy="104" r="56" fill="#8c6bc2"/>
+            <ellipse cx="100" cy="116" rx="22" ry="14" fill="#d9c7f5"/>
+            <!-- Tiny Cute Smile -->
+            <path d="M 90 115 Q 100 124 110 115" stroke="#3b2314" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <polygon points="92,116 95,123 98,116" fill="#ffffff"/>
+            <polygon points="102,116 105,123 108,116" fill="#ffffff"/>
+            ${cheeks}
+            ${eyes}
+          </svg>
+        `;
+      }
+
+      if (id === 'turtle') {
+        return `
+          <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+            <!-- Cozy Patterned Shell Behind -->
+            <path d="M 36 132 A 64 56 0 0 1 164 132 Z" fill="#388e3c" stroke="#1b5e20" stroke-width="5"/>
+            <circle cx="100" cy="96" r="18" fill="#66bb6a"/>
+            <circle cx="66" cy="110" r="13" fill="#66bb6a"/>
+            <circle cx="134" cy="110" r="13" fill="#66bb6a"/>
+            <!-- Flippers -->
+            <ellipse cx="52" cy="144" rx="18" ry="11" fill="#81c784"/>
+            <ellipse cx="148" cy="144" rx="18" ry="11" fill="#81c784"/>
+            <!-- Big Friendly Turtle Head -->
+            <circle cx="100" cy="106" r="46" fill="#9ccc65"/>
+            <path d="M 88 118 Q 100 128 112 118" stroke="#2e5917" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            ${cheeks}
+            ${eyes}
+          </svg>
+        `;
+      }
+
+      // Squirrel
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+          <!-- Big Fluffy Curled Tail -->
+          <path d="M 135 145 Q 192 125 182 68 Q 174 34 142 52 Q 124 64 134 95 Z" fill="#e67e22"/>
+          <!-- Ears -->
+          <ellipse cx="66" cy="52" rx="13" ry="20" fill="#d35400"/>
+          <ellipse cx="134" cy="52" rx="13" ry="20" fill="#d35400"/>
+          <!-- Head -->
+          <circle cx="100" cy="104" r="54" fill="#f39c12"/>
+          <!-- Cream Belly/Muzzle -->
+          <ellipse cx="100" cy="120" rx="28" ry="20" fill="#fdebd0"/>
+          <circle cx="100" cy="106" r="7" fill="#5d3a1a"/>
+          <!-- Cute Buck Tooth & Smile -->
+          <rect x="95" y="118" width="10" height="10" rx="2" fill="#ffffff" stroke="#5d3a1a" stroke-width="2"/>
+          <path d="M 88 116 Q 100 122 112 116" stroke="#5d3a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          ${cheeks}
+          ${eyes}
+        </svg>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 3. ANIMAL CURRICULUM DATA (4 TODDLER-FRIENDLY ANIMALS)
+     * =========================================================================
+     */
+    const ANIMALS = [
+      {
+        id: 'bear',
+        name: 'Bear',
+        cn: '熊',
+        emoji: '🐻',
+        foods: [
+          { emoji: '🍓', label: 'Berry' },
+          { emoji: '🐟', label: 'Fish' },
+          { emoji: '🍯', label: 'Honey' }
+        ],
+        homeEmoji: '🏔️',
+        homeLabel: 'Cozy Cave',
+        homeCn: '温暖的山洞',
+        feedPromptEn: 'Feed Bear! Tap the yummy food!',
+        feedPromptCn: '喂小熊吃东西！点一点好吃的食物！',
+        sleepPromptEn: 'Bear has a full tummy! Tap the Cave to sleep!',
+        sleepPromptCn: '小熊吃饱啦！点一点山洞睡觉觉！',
+        sleepingVoice: 'Shhh... Bear is sleeping in the cave! Night-night, Bear!',
+        wakeVoice: 'Wake up, Bear! Hello, Spring!'
+      },
+      {
+        id: 'bat',
+        name: 'Bat',
+        cn: '蝙蝠',
+        emoji: '🦇',
+        foods: [
+          { emoji: '🦟', label: 'Bug' },
+          { emoji: '🦋', label: 'Moth' },
+          { emoji: '🪲', label: 'Beetle' }
+        ],
+        homeEmoji: '🌑',
+        homeLabel: 'Dark Cave',
+        homeCn: '黑黑的山洞',
+        feedPromptEn: 'Feed Bat! Tap the yummy bugs!',
+        feedPromptCn: '喂小蝙蝠吃虫子！',
+        sleepPromptEn: 'Bat is full! Tap the Dark Cave to sleep!',
+        sleepPromptCn: '小蝙蝠吃饱啦！点一点山洞睡觉觉！',
+        sleepingVoice: 'Shhh... Bat is sleeping upside down! Night-night, Bat!',
+        wakeVoice: 'Wake up, Bat! Hello, Spring!'
+      },
+      {
+        id: 'turtle',
+        name: 'Turtle',
+        cn: '乌龟',
+        emoji: '🐢',
+        foods: [
+          { emoji: '🥬', label: 'Leaf' },
+          { emoji: '🪱', label: 'Worm' },
+          { emoji: '🍓', label: 'Berry' }
+        ],
+        homeEmoji: '🌊',
+        homeLabel: 'Underwater',
+        homeCn: '水底',
+        feedPromptEn: 'Feed Turtle! Tap the yummy food!',
+        feedPromptCn: '喂小乌龟吃东西！',
+        sleepPromptEn: 'Turtle is full! Tap Underwater to sleep!',
+        sleepPromptCn: '小乌龟吃饱啦！点一点水底睡觉觉！',
+        sleepingVoice: 'Shhh... Turtle sleeps underwater! Night-night, Turtle!',
+        wakeVoice: 'Wake up, Turtle! Hello, Spring!'
+      },
+      {
+        id: 'squirrel',
+        name: 'Squirrel',
+        cn: '松鼠',
+        emoji: '🐿️',
+        foods: [
+          { emoji: '🌰', label: 'Acorn' },
+          { emoji: '🥜', label: 'Nut' },
+          { emoji: '🌻', label: 'Seed' }
+        ],
+        homeEmoji: '🌳',
+        homeLabel: 'Tree Hole',
+        homeCn: '大树洞',
+        feedPromptEn: 'Feed Squirrel! Tap the yummy nuts!',
+        feedPromptCn: '喂小松鼠吃坚果！',
+        sleepPromptEn: 'Squirrel is full! Tap the Tree Hole to sleep!',
+        sleepPromptCn: '小松鼠吃饱啦！点一点树洞睡觉觉！',
+        sleepingVoice: 'Shhh... Squirrel is sleeping in the tree hole! Night-night, Squirrel!',
+        wakeVoice: 'Wake up, Squirrel! Hello, Spring!'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 4. GAME STATE
+     * =========================================================================
+     */
+    const gameState = {
+      bilingual: false,
+      introStep: 'autumn', // 'autumn' | 'winter'
+      currentAnimalIndex: 0,
+      animalsProgress: ANIMALS.map(() => ({
+        fedCount: 0,      // 0 to 3
+        isSleeping: false,
+        isAwakeSpring: false
+      })),
+      springMelted: false
+    };
+
+    /**
+     * =========================================================================
+     * 5. BILINGUAL HELPER & STAGE SWITCHING
+     * =========================================================================
+     */
+    function applyBilingualVisibility() {
+      document.querySelectorAll('[data-cn]').forEach(el => {
+        el.classList.toggle('hidden', !gameState.bilingual);
+      });
+      document.getElementById('intro-cn-text').classList.toggle('hidden', !gameState.bilingual);
+      document.getElementById('care-cn-text').classList.toggle('hidden', !gameState.bilingual);
+      document.getElementById('active-animal-cn').classList.toggle('hidden', !gameState.bilingual);
+      document.getElementById('home-cn').classList.toggle('hidden', !gameState.bilingual);
+      document.getElementById('spring-cn-text').classList.toggle('hidden', !gameState.bilingual);
+    }
+
+    function showStage(stageName) {
+      ['stage-intro', 'stage-care', 'stage-spring'].forEach(id => {
+        const el = document.getElementById(id);
+        if (id === stageName) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    function updateStarTracker() {
+      gameState.animalsProgress.forEach((prog, idx) => {
+        const star = document.getElementById(`star-${idx}`);
+        if (prog.isSleeping) {
+          star.classList.remove('opacity-35');
+          star.classList.add('scale-110');
+        } else {
+          star.classList.add('opacity-35');
+          star.classList.remove('scale-110');
+        }
+      });
+    }
+
+    function spawnSnowflakes() {
+      const layer = document.getElementById('snow-layer');
+      layer.innerHTML = '';
+      layer.classList.remove('hidden');
+      for (let i = 0; i < 28; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake text-white text-2xl sm:text-3xl';
+        flake.textContent = '❄️';
+        flake.style.left = `${Math.random() * 96}%`;
+        flake.style.animationDuration = `${3.5 + Math.random() * 4}s`;
+        flake.style.animationDelay = `${Math.random() * 3}s`;
+        layer.appendChild(flake);
+      }
+    }
+
+    function spawnConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      layer.innerHTML = '';
+      layer.classList.remove('hidden');
+      const icons = ['🌸', '🌼', '🎉', '✨', '🦋', '🌷'];
+      for (let i = 0; i < 34; i++) {
+        const item = document.createElement('div');
+        item.className = 'snowflake text-3xl';
+        item.textContent = icons[i % icons.length];
+        item.style.left = `${Math.random() * 95}%`;
+        item.style.animationDuration = `${2.5 + Math.random() * 2.5}s`;
+        item.style.animationDelay = `${Math.random() * 1.2}s`;
+        layer.appendChild(item);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. STAGE 1: INTERACTIVE STORY INTRO
+     * =========================================================================
+     */
+    function resetIntroStage() {
+      gameState.introStep = 'autumn';
+      document.body.className = 'flex flex-col justify-between min-h-screen relative';
+      document.getElementById('snow-layer').classList.add('hidden');
+      document.getElementById('confetti-layer').classList.add('hidden');
+
+      const box = document.getElementById('intro-scene-box');
+      box.className = 'relative w-full max-w-3xl h-64 sm:h-80 rounded-[2.2rem] bg-gradient-to-b from-amber-200 via-lime-200 to-emerald-400 border-8 border-white shadow-2xl overflow-hidden flex flex-col justify-between p-5 transition-all duration-1000';
+
+      document.getElementById('intro-sky-icon').textContent = '☀️';
+      document.getElementById('intro-weather-tag').textContent = '🍂 Warm Autumn';
+      ['intro-food-1', 'intro-food-2', 'intro-food-3'].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.opacity = '1';
+        el.style.transform = 'scale(1)';
+      });
+
+      document.getElementById('intro-en-text').textContent = 'Autumn Forest! Yummy Food!';
+      document.getElementById('intro-cn-text').textContent = '秋天的森林！好多好吃的食物！';
+
+      document.getElementById('btn-make-winter').classList.remove('hidden');
+      document.getElementById('btn-start-helping').classList.add('hidden');
+      showStage('stage-intro');
+    }
+
+    document.getElementById('btn-make-winter').addEventListener('click', () => {
+      audio.init();
+      audio.playWinterWind();
+      gameState.introStep = 'winter';
+
+      document.body.classList.add('winter-theme');
+      spawnSnowflakes();
+
+      const box = document.getElementById('intro-scene-box');
+      box.className = 'relative w-full max-w-3xl h-64 sm:h-80 rounded-[2.2rem] bg-gradient-to-b from-slate-700 via-sky-800 to-slate-100 border-8 border-white shadow-2xl overflow-hidden flex flex-col justify-between p-5 transition-all duration-1000';
+
+      document.getElementById('intro-sky-icon').textContent = '🌙';
+      document.getElementById('intro-weather-tag').textContent = '❄️ Cold Winter!';
+
+      // Food disappears in winter!
+      ['intro-food-1', 'intro-food-2', 'intro-food-3'].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0.2)';
+      });
+
+      const enMsg = 'Winter is cold! No food! Time to sleep!';
+      document.getElementById('intro-en-text').textContent = enMsg;
+      document.getElementById('intro-cn-text').textContent = '冬天好冷呀！没有食物了！该睡觉冬眠啦！';
+      audio.speak(enMsg);
+
+      document.getElementById('btn-make-winter').classList.add('hidden');
+      document.getElementById('btn-start-helping').classList.remove('hidden');
+    });
+
+    document.getElementById('intro-speech-banner').addEventListener('click', () => {
+      audio.init();
+      audio.speak(document.getElementById('intro-en-text').textContent);
+    });
+
+    document.getElementById('btn-start-helping').addEventListener('click', () => {
+      audio.init();
+      gameState.currentAnimalIndex = 0;
+      renderCareStage();
+      showStage('stage-care');
+    });
+
+    /**
+     * =========================================================================
+     * 7. STAGE 2: FEED & TUCK IN BEAR, BAT, TURTLE, AND SQUIRREL
+     * =========================================================================
+     */
+    function renderAnimalTabs() {
+      const container = document.getElementById('animal-tabs');
+      container.innerHTML = '';
+
+      ANIMALS.forEach((animal, idx) => {
+        const prog = gameState.animalsProgress[idx];
+        const isActive = idx === gameState.currentAnimalIndex;
+
+        const btn = document.createElement('button');
+        btn.className = `btn-toy py-2.5 px-2 rounded-3xl border-4 flex flex-col items-center justify-center transition-all ${
+          isActive
+            ? 'bg-amber-300 border-white scale-105 shadow-xl'
+            : prog.isSleeping
+              ? 'bg-indigo-200/90 border-indigo-300'
+              : 'bg-white/85 border-white'
+        }`;
+
+        btn.innerHTML = `
+          <span class="text-3xl sm:text-4xl">${prog.isSleeping ? '😴' : animal.emoji}</span>
+          <span class="text-sm sm:text-base font-bold text-slate-800">${animal.name}</span>
+          <span data-cn class="${gameState.bilingual ? '' : 'hidden'} text-xs font-bold text-slate-600">${animal.cn}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          audio.init();
+          gameState.currentAnimalIndex = idx;
+          renderCareStage();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderCareStage(speakPrompt = true) {
+      renderAnimalTabs();
+      updateStarTracker();
+
+      const idx = gameState.currentAnimalIndex;
+      const animal = ANIMALS[idx];
+      const prog = gameState.animalsProgress[idx];
+
+      // Update Character Display
+      document.getElementById('animal-svg-container').innerHTML = getAnimalSVG(animal.id, prog.isSleeping);
+      document.getElementById('active-animal-name').textContent = animal.name;
+      document.getElementById('active-animal-cn').textContent = animal.cn;
+
+      const isTurtleUnderwater = prog.isSleeping && animal.id === 'turtle';
+      document.getElementById('underwater-overlay').classList.toggle('hidden', !isTurtleUnderwater);
+      document.getElementById('cozy-blanket').classList.toggle('hidden', !prog.isSleeping || isTurtleUnderwater);
+      document.getElementById('zzz-container').classList.toggle('hidden', !prog.isSleeping);
+
+      // Update Tummy Food Icons (0 to 3)
+      for (let i = 0; i < 3; i++) {
+        const tEl = document.getElementById(`tummy-${i}`);
+        tEl.textContent = animal.foods[i].emoji;
+        if (i < prog.fedCount) {
+          tEl.classList.remove('opacity-30');
+          tEl.classList.add('scale-125');
+        } else {
+          tEl.classList.add('opacity-30');
+          tEl.classList.remove('scale-125');
+        }
+      }
+
+      const feedBox = document.getElementById('step-feed-box');
+      const sleepBox = document.getElementById('step-sleep-box');
+      const doneBox = document.getElementById('step-sleeping-done');
+
+      if (prog.isSleeping) {
+        // Already tucked in!
+        feedBox.classList.add('hidden');
+        sleepBox.classList.add('hidden');
+        doneBox.classList.remove('hidden');
+        doneBox.classList.add('flex');
+
+        document.getElementById('sleeping-status-text').textContent = `Shhh! ${animal.name} is sleeping!`;
+        document.getElementById('care-en-text').textContent = `Night-night, ${animal.name}!`;
+        document.getElementById('care-cn-text').textContent = `晚安，${animal.cn}！正在冬眠呼呼大睡！`;
+
+        const allSleeping = gameState.animalsProgress.every(p => p.isSleeping);
+        const nextBtn = document.getElementById('btn-next-animal');
+        nextBtn.textContent = allSleeping ? 'Wake Up for Spring! ☀️' : 'Next Friend! ➡️';
+      } else if (prog.fedCount < 3) {
+        // Step A: Feed the animal 3 yummy foods
+        feedBox.classList.remove('hidden');
+        sleepBox.classList.add('hidden');
+        doneBox.classList.add('hidden');
+
+        document.getElementById('care-en-text').textContent = animal.feedPromptEn;
+        document.getElementById('care-cn-text').textContent = animal.feedPromptCn;
+        if (speakPrompt) audio.speak(animal.feedPromptEn);
+
+        const row = document.getElementById('food-buttons-row');
+        row.innerHTML = '';
+
+        animal.foods.forEach((food, fIdx) => {
+          const alreadyEaten = fIdx < prog.fedCount;
+          const fBtn = document.createElement('button');
+          fBtn.disabled = alreadyEaten;
+          fBtn.className = `btn-toy w-24 h-24 sm:w-28 sm:h-28 rounded-3xl border-4 flex flex-col items-center justify-center transition-all ${
+            alreadyEaten
+              ? 'bg-emerald-100 border-emerald-300 opacity-35 scale-90'
+              : 'bg-amber-50 border-amber-400 pulse-hint'
+          }`;
+          fBtn.innerHTML = `
+            <span class="text-5xl sm:text-6xl">${food.emoji}</span>
+            <span class="text-sm font-bold text-amber-900 mt-1">${food.label}</span>
+          `;
+
+          fBtn.addEventListener('click', () => {
+            if (prog.fedCount >= 3) return;
+            audio.init();
+            audio.playCrunch();
+            prog.fedCount++;
+
+            // Wiggle character happily
+            const charBtn = document.getElementById('animal-character-btn');
+            charBtn.classList.remove('animate-wiggle');
+            void charBtn.offsetWidth;
+            charBtn.classList.add('animate-wiggle');
+
+            if (prog.fedCount < 3) {
+              audio.speak(`Yummy ${food.label}!`);
+              renderCareStage(false);
+            } else {
+              // Full tummy! Transition to Step B (Tuck into cozy home)
+              renderCareStage(true);
+            }
+          });
+
+          row.appendChild(fBtn);
+        });
+      } else {
+        // Step B: Full Tummy -> Tap Cozy Winter Home!
+        feedBox.classList.add('hidden');
+        sleepBox.classList.remove('hidden');
+        sleepBox.classList.add('flex');
+        doneBox.classList.add('hidden');
+
+        const tuckBtn = document.getElementById('btn-tuck-in');
+        if (animal.id === 'turtle') {
+          tuckBtn.className = 'btn-toy pulse-hint min-w-[200px] min-h-[130px] px-6 py-4 rounded-[2rem] bg-gradient-to-b from-cyan-400 via-sky-500 to-blue-700 border-4 border-white text-white flex flex-col items-center justify-center gap-1 shadow-xl';
+        } else {
+          tuckBtn.className = 'btn-toy pulse-hint min-w-[200px] min-h-[130px] px-6 py-4 rounded-[2rem] bg-gradient-to-b from-indigo-500 to-purple-700 border-4 border-white text-white flex flex-col items-center justify-center gap-1 shadow-xl';
+        }
+
+        document.getElementById('home-emoji').textContent = animal.homeEmoji;
+        document.getElementById('home-label').textContent = animal.homeLabel;
+        document.getElementById('home-cn').textContent = animal.homeCn;
+
+        document.getElementById('care-en-text').textContent = animal.sleepPromptEn;
+        document.getElementById('care-cn-text').textContent = animal.sleepPromptCn;
+        if (speakPrompt) audio.speak(animal.sleepPromptEn);
+      }
+    }
+
+    // Tap animal portrait anytime to hear its name!
+    document.getElementById('animal-character-btn').addEventListener('click', () => {
+      audio.init();
+      const animal = ANIMALS[gameState.currentAnimalIndex];
+      const prog = gameState.animalsProgress[gameState.currentAnimalIndex];
+      const charBtn = document.getElementById('animal-character-btn');
+      charBtn.classList.remove('animate-wiggle');
+      void charBtn.offsetWidth;
+      charBtn.classList.add('animate-wiggle');
+
+      if (prog.isSleeping) {
+        audio.speak(`Shhh! ${animal.name} is sleeping!`);
+      } else {
+        audio.speak(`Hello! I am ${animal.name}!`);
+      }
+    });
+
+    // Repeat prompt when tapping banner
+    document.getElementById('care-speech-banner').addEventListener('click', () => {
+      audio.init();
+      audio.speak(document.getElementById('care-en-text').textContent);
+    });
+
+    // Tuck Animal Into Cozy Home!
+    document.getElementById('btn-tuck-in').addEventListener('click', () => {
+      audio.init();
+      audio.playLullaby();
+
+      const idx = gameState.currentAnimalIndex;
+      const animal = ANIMALS[idx];
+      gameState.animalsProgress[idx].isSleeping = true;
+
+      audio.speak(animal.sleepingVoice);
+      renderCareStage(false);
+    });
+
+    // Next Friend or Move to Spring Wake-Up!
+    document.getElementById('btn-next-animal').addEventListener('click', () => {
+      audio.init();
+      const nextUnslept = gameState.animalsProgress.findIndex(p => !p.isSleeping);
+      if (nextUnslept !== -1) {
+        gameState.currentAnimalIndex = nextUnslept;
+        renderCareStage(true);
+      } else {
+        // All 4 animals are sleeping! Transition to Stage 3: Spring Celebration
+        enterSpringStage();
+      }
+    });
+
+    /**
+     * =========================================================================
+     * 8. STAGE 3: SPRING CELEBRATION ("WAKE UP! SPRING IS HERE!")
+     * =========================================================================
+     */
+    function enterSpringStage() {
+      gameState.springMelted = false;
+      document.getElementById('sun-wakeup-wrapper').classList.remove('hidden');
+      document.getElementById('spring-animals-grid').classList.add('hidden');
+      document.getElementById('spring-end-actions').classList.add('hidden');
+      document.getElementById('spring-end-actions').classList.remove('flex');
+
+      const prompt = 'All friends are sleeping! Tap the Sun for Spring!';
+      document.getElementById('spring-en-text').textContent = prompt;
+      document.getElementById('spring-cn-text').textContent = '所有小动物都睡着啦！点一点太阳唤醒春天！';
+      audio.speak(prompt);
+
+      showStage('stage-spring');
+    }
+
+    document.getElementById('spring-speech-banner').addEventListener('click', () => {
+      audio.init();
+      audio.speak(document.getElementById('spring-en-text').textContent);
+    });
+
+    document.getElementById('btn-tap-sun').addEventListener('click', () => {
+      audio.init();
+      audio.playSpringFanfare();
+      gameState.springMelted = true;
+
+      // Melt snow & turn sky warm Spring colors!
+      document.body.className = 'spring-theme flex flex-col justify-between min-h-screen relative';
+      document.getElementById('snow-layer').classList.add('hidden');
+      spawnConfetti();
+
+      document.getElementById('sun-wakeup-wrapper').classList.add('hidden');
+      const grid = document.getElementById('spring-animals-grid');
+      grid.classList.remove('hidden');
+      grid.classList.add('grid');
+
+      const prompt = 'Spring is here! Tap each friend to wake them up!';
+      document.getElementById('spring-en-text').textContent = prompt;
+      document.getElementById('spring-cn-text').textContent = '春天到啦！点一点每个小动物叫醒它们！';
+      audio.speak(prompt);
+
+      renderSpringAnimalsGrid();
+    });
+
+    function renderSpringAnimalsGrid() {
+      const grid = document.getElementById('spring-animals-grid');
+      grid.innerHTML = '';
+
+      ANIMALS.forEach((animal, idx) => {
+        const prog = gameState.animalsProgress[idx];
+        const card = document.createElement('button');
+        card.className = `btn-toy p-4 rounded-[2rem] border-4 flex flex-col items-center justify-center transition-all ${
+          prog.isAwakeSpring
+            ? 'bg-amber-100 border-amber-400'
+            : 'bg-indigo-100 border-indigo-300 pulse-hint'
+        }`;
+
+        card.innerHTML = `
+          <div class="w-28 h-28 sm:w-32 sm:h-32">${getAnimalSVG(animal.id, !prog.isAwakeSpring)}</div>
+          <div class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">${animal.name}</div>
+          <div class="text-sm font-bold ${prog.isAwakeSpring ? 'text-emerald-700' : 'text-indigo-700'}">
+            ${prog.isAwakeSpring ? '🌸 Hello, Spring!' : '💤 Tap to Wake!'}
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          audio.init();
+          if (!prog.isAwakeSpring) {
+            prog.isAwakeSpring = true;
+            audio.playCrunch();
+            audio.speak(animal.wakeVoice);
+            renderSpringAnimalsGrid();
+
+            // Check if all 4 are awake!
+            if (gameState.animalsProgress.every(p => p.isAwakeSpring)) {
+              setTimeout(() => {
+                audio.playSpringFanfare();
+                const hooray = 'Hooray! Everyone is awake! Happy Spring!';
+                document.getElementById('spring-en-text').textContent = hooray;
+                document.getElementById('spring-cn-text').textContent = '太棒啦！所有小动物都醒来迎接春天啦！';
+                audio.speak(hooray);
+                const endActions = document.getElementById('spring-end-actions');
+                endActions.classList.remove('hidden');
+                endActions.classList.add('flex');
+              }, 1100);
+            }
+          } else {
+            audio.speak(animal.wakeVoice);
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 9. GLOBAL CONTROLS (RESTART, SOUND MUTE, BILINGUAL HELPER, SHARE LINK)
+     * =========================================================================
+     */
+    let toastTimeout = null;
+    function copyParentShareLink() {
+      audio.init();
+      audio.playCrunch();
+      const shareUrl = window.location.href;
+
+      const tempInput = document.createElement('input');
+      tempInput.value = shareUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      tempInput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        // Fallback if execCommand is restricted
+      }
+      document.body.removeChild(tempInput);
+
+      const toast = document.getElementById('share-toast');
+      toast.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    document.getElementById('btn-share-parents').addEventListener('click', copyParentShareLink);
+    document.getElementById('btn-share-spring').addEventListener('click', copyParentShareLink);
+
+    function fullRestart() {
+      audio.init();
+      gameState.currentAnimalIndex = 0;
+      gameState.animalsProgress = ANIMALS.map(() => ({
+        fedCount: 0,
+        isSleeping: false,
+        isAwakeSpring: false
+      }));
+      updateStarTracker();
+      resetIntroStage();
+      audio.speak('Autumn Forest! Yummy Food!');
+    }
+
+    document.getElementById('btn-restart').addEventListener('click', fullRestart);
+    document.getElementById('btn-play-again').addEventListener('click', fullRestart);
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      const muted = audio.toggleMute();
+      e.currentTarget.textContent = muted ? '🔇' : '🔊';
+      e.currentTarget.classList.toggle('bg-emerald-400', !muted);
+      e.currentTarget.classList.toggle('bg-slate-400', muted);
+    });
+
+    document.getElementById('btn-bilingual').addEventListener('click', (e) => {
+      gameState.bilingual = !gameState.bilingual;
+      e.currentTarget.classList.toggle('bg-amber-400', gameState.bilingual);
+      e.currentTarget.classList.toggle('bg-amber-100', !gameState.bilingual);
+      applyBilingualVisibility();
+      if (!document.getElementById('stage-care').classList.contains('hidden')) {
+        renderAnimalTabs();
+      }
+    });
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      resetIntroStage();
+    });
+  </script>
+</body>
+</html>
